@@ -1,0 +1,10 @@
+# Compiled C build artifacts
+*.o
+*.exe
+*.out
+aegis_response_c/aegis_response
+
+# OS / Editor files
+.DS_Store
+Thumbs.db
+.vscode/

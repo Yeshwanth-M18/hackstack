@@ -1,0 +1,10 @@
+id,caller_name,contact,type,severity,zone_id,age_sec,status,description
+1044,Ananya Sharma,+91-98450-11223,0,0,1,45,0,Elderly male collapsed at 100ft Rd intersection; suspected cardiac arrest and not breathing normally.
+1045,Vikram Nair,+91-99001-44556,1,1,2,150,0,Two-wheeler collision near Sony Signal; rider conscious with severe leg bleeding.
+1046,Rohan Kulkarni,+91-97412-88990,2,2,4,210,0,Electrical transformer sparking near Phase 1 gate with light smoke.
+1047,Meera Iyer,+91-98804-33210,3,3,3,300,0,Stuck elevator on 4th floor of commercial complex; 2 occupants calm.
+1042,Karthik Reddy,+91-98455-77661,0,0,2,480,2,Acute anaphylactic shock reported at Koramangala 4th Block cafe.
+1043,Priya Menon,+91-96112-55443,2,1,3,300,1,Kitchen grease fire in ITPL food court; sprinklers triggered.
+1039,Siddharth Rao,+91-98440-99881,1,1,1,2880,3,Minor fender bender blocking CMH Road lane; traffic cleared.
+1040,Divya Krishnan,+91-99802-11447,0,0,3,2160,3,Severe asthma attack; oxygen administered and stabilized.
+1041,Arjun Deshmukh,+91-97390-66221,3,2,4,1440,3,Fallen tree branch trapping parked vehicle; cleared by rescue team.

@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AegisResponse — Emergency Help &amp; Dispatch</title>
+  <link rel="stylesheet" href="./css/styles.css" />
+</head>
+<body>
+  <!-- Top Telemetry Header -->
+  <header class="telemetry-header">
+    <div class="brand-cluster">
+      <div class="brand-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+          <path d="M12 8v4" />
+          <path d="M12 16h.01" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="brand-title">
+          AegisResponse
+          <span class="live-pill"><span class="live-dot"></span>Ready</span>
+        </h1>
+        <p class="brand-subtitle">Emergency Help &amp; Resource Dispatch</p>
+      </div>
+    </div>
+
+    <div class="kpi-strip" aria-label="Live Metrics">
+      <div class="kpi-card">
+        <span class="kpi-label">Open Requests</span>
+        <span class="kpi-value mono accent-critical" id="kpiActiveEmergencies">0</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Units Ready</span>
+        <span class="kpi-value mono accent-emerald" id="kpiAvailableUnits">10/10</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Avg Dispatch</span>
+        <span class="kpi-value mono accent-moderate" id="kpiAvgDispatchTime">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Resolved</span>
+        <span class="kpi-value mono" id="kpiResolvedToday">0</span>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <select class="form-control theme-select" id="themeSelect" aria-label="Select UI Theme" title="Switch UI Theme">
+        <option value="dark">Theme: Dark</option>
+        <option value="light">Theme: White</option>
+        <option value="ocean">Theme: Ocean</option>
+        <option value="sand">Theme: Warm Sand</option>
+        <option value="contrast">Theme: High Contrast</option>
+      </select>
+      <button type="button" class="btn btn-ghost" id="btnClearAll" title="Clear all requests and reset fleet to ready">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="3 6 5 6 21 6" />
+          <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+          <path d="M10 11v6" />
+          <path d="M14 11v6" />
+        </svg>
+        Clear All
+      </button>
+    </div>
+  </header>
+
+  <!-- Multi-Page App Shell -->
+  <div class="app-shell">
+    <!-- Persistent Sidebar Navigation -->
+    <nav class="sidebar-nav" aria-label="Primary Navigation">
+      <div class="nav-section-label">Workspace</div>
+      <a href="#/overview" class="nav-link active" data-page="overview">
+        <span class="nav-link-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+          </svg>
+          Overview
+        </span>
+      </a>
+      <a href="#/register" class="nav-link" data-page="register">
+        <span class="nav-link-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+          Register Emergency
+        </span>
+      </a>
+
+      <div class="nav-section-label">Operations</div>
+      <a href="#/queue" class="nav-link" data-page="queue">
+        <span class="nav-link-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="8" y1="6" x2="21" y2="6" />
+            <line x1="8" y1="12" x2="21" y2="12" />
+            <line x1="8" y1="18" x2="21" y2="18" />
+            <line x1="3" y1="6" x2="3.01" y2="6" />
+            <line x1="3" y1="12" x2="3.01" y2="12" />
+            <line x1="3" y1="18" x2="3.01" y2="18" />
+          </svg>
+          Priority Queue
+        </span>
+        <span class="nav-badge" id="countPending">0</span>
+      </a>
+      <a href="#/active" class="nav-link" data-page="active">
+        <span class="nav-link-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
+          </svg>
+          Active Missions
+        </span>
+        <span class="nav-badge" id="countActive">0</span>
+      </a>
+      <a href="#/history" class="nav-link" data-page="history">
+        <span class="nav-link-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10" />
+            <polyline points="12 6 12 12 16 14" />
+          </svg>
+          Completed History
+        </span>
+        <span class="nav-badge" id="countCompleted">0</span>
+      </a>
+
+      <div class="nav-section-label">Resources &amp; Engine</div>
+      <a href="#/fleet" class="nav-link" data-page="fleet">
+        <span class="nav-link-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="1" y="3" width="15" height="13" />
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8" />
+            <circle cx="5.5" cy="18.5" r="2.5" />
+            <circle cx="18.5" cy="18.5" r="2.5" />
+          </svg>
+          Response Fleet
+        </span>
+        <span class="nav-badge" id="navFleetBadge">10</span>
+      </a>
+      <a href="#/internals" class="nav-link" data-page="internals">
+        <span class="nav-link-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="4" rx="1" />
+            <rect x="2" y="16" width="6" height="4" rx="1" />
+            <rect x="16" y="16" width="6" height="4" rx="1" />
+            <path d="M12 6v4" />
+            <path d="M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2" />
+          </svg>
+          System Internals
+        </span>
+      </a>
+    </nav>
+
+    <!-- Page Viewport -->
+    <main class="page-viewport">
+      <!-- PAGE 1: OVERVIEW -->
+      <section class="page-view active" id="page-overview" aria-labelledby="overviewHeading">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title" id="overviewHeading">Command Overview</h2>
+            <p class="page-subtitle">Quick access to emergency intake, live priority dispatch, and fleet readiness.</p>
+          </div>
+          <a href="#/register" class="btn btn-primary">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="5" x2="12" y2="19" />
+              <line x1="5" y1="12" x2="19" y2="12" />
+            </svg>
+            Report Emergency
+          </a>
+        </div>
+
+        <div class="overview-grid">
+          <a href="#/register" class="quick-card">
+            <div class="quick-card-title">1. Register Emergency</div>
+            <div class="quick-card-desc">Submit a new Medical, Accident, Fire, or Rescue request with Smart Auto-Triage.</div>
+          </a>
+          <a href="#/queue" class="quick-card">
+            <div class="quick-card-title">2. Priority Queue</div>
+            <div class="quick-card-desc">View requests ordered by Dynamic Urgency Score and dispatch the highest priority first.</div>
+          </a>
+          <a href="#/fleet" class="quick-card">
+            <div class="quick-card-title">3. Manage Fleet</div>
+            <div class="quick-card-desc">Monitor all 10 response units across 4 zones or toggle maintenance status.</div>
+          </a>
+        </div>
+
+        <div class="panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Next Priority in Queue</h3>
+            <a href="#/queue" class="btn btn-ghost">Open Full Queue</a>
+          </div>
+          <div class="panel-body" id="overviewNextUp"></div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: REGISTER EMERGENCY -->
+      <section class="page-view" id="page-register" aria-labelledby="registerHeading">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title" id="registerHeading">Register Emergency</h2>
+            <p class="page-subtitle">Enter incident details below. High-risk keywords automatically escalate urgency to Critical.</p>
+          </div>
+        </div>
+
+        <div class="panel form-card-narrow">
+          <div class="panel-body">
+            <form class="intake-form" id="intakeForm">
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="callerName">Your Name</label>
+                  <input class="form-control" id="callerName" name="callerName" type="text" placeholder="Full name" required />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="callerPhone">Phone</label>
+                  <input class="form-control" id="callerPhone" name="callerPhone" type="tel" placeholder="+91 98XXX XXXXX" required />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="zoneSelect">Location Zone</label>
+                <select class="form-control" id="zoneSelect" name="zone" required></select>
+              </div>
+
+              <div class="form-row-2">
+                <div class="form-group">
+                  <label class="form-label" for="typeSelect">Emergency Type</label>
+                  <select class="form-control" id="typeSelect" name="type" required></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="severitySelect">Urgency Level</label>
+                  <select class="form-control" id="severitySelect" name="severity" required></select>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="descriptionInput">What happened?</label>
+                <textarea class="form-control" id="descriptionInput" name="description" placeholder="Briefly describe the situation..." required></textarea>
+              </div>
+
+              <!-- Smart Auto-Triage Alert Pill -->
+              <div class="triage-alert" id="autoTriageAlert" role="status" aria-live="polite">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                  <line x1="12" y1="9" x2="12" y2="13" />
+                  <line x1="12" y1="17" x2="12.01" y2="17" />
+                </svg>
+                <div>
+                  <strong>Priority Escalated:</strong> Detected <span class="triage-keywords" id="triageKeywordsText"></span>. Urgency set to <strong>Critical</strong>.
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Submit Emergency
+              </button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 3: PRIORITY QUEUE -->
+      <section class="page-view" id="page-queue" aria-labelledby="queueHeading">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title" id="queueHeading">Priority Dispatch Queue</h2>
+            <p class="page-subtitle">Ordered by Binary Max-Heap (Urgency Score + Wait-Time Aging). Highest priority is dispatched first.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btnAutoDispatch">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
+            </svg>
+            Dispatch Next
+          </button>
+        </div>
+
+        <div class="cards-stack" id="pendingQueueList"></div>
+      </section>
+
+      <!-- PAGE 4: ACTIVE MISSIONS -->
+      <section class="page-view" id="page-active" aria-labelledby="activeHeading">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title" id="activeHeading">Active Missions</h2>
+            <p class="page-subtitle">Track dispatched units in real time and mark missions resolved when complete.</p>
+          </div>
+        </div>
+
+        <div class="cards-stack" id="activeOpsList"></div>
+      </section>
+
+      <!-- PAGE 5: COMPLETED HISTORY -->
+      <section class="page-view" id="page-history" aria-labelledby="historyHeading">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title" id="historyHeading">Completed History</h2>
+            <p class="page-subtitle">Searchable log of resolved emergencies and total response times.</p>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-body">
+            <div class="history-controls">
+              <input type="search" class="form-control" id="historySearch" placeholder="Search by ID, name, unit, or zone..." />
+              <select class="form-control" id="historyTypeFilter">
+                <option value="ALL">All Types</option>
+                <option value="Medical">Medical</option>
+                <option value="Accident">Accident</option>
+                <option value="Fire">Fire</option>
+                <option value="Rescue">Rescue</option>
+                <option value="Patrol">Patrol</option>
+              </select>
+            </div>
+            <div class="table-wrap">
+              <table class="history-table">
+                <thead>
+                  <tr>
+                    <th>ID</th>
+                    <th>Type</th>
+                    <th>Urgency</th>
+                    <th>Zone</th>
+                    <th>Unit</th>
+                    <th>Response</th>
+                  </tr>
+                </thead>
+                <tbody id="completedTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAGE 6: RESPONSE FLEET -->
+      <section class="page-view" id="page-fleet" aria-labelledby="fleetHeading">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title" id="fleetHeading">Response Fleet</h2>
+            <p class="page-subtitle">Manage Ambulances, Fire Trucks, Rescue Squads, and Patrol units across all 4 zones.</p>
+          </div>
+          <span class="audit-meta" id="fleetSummaryMeta">10/10 Ready</span>
+        </div>
+
+        <!-- Add New Vehicle -->
+        <div class="panel add-vehicle-panel">
+          <div class="panel-header">
+            <h3 class="panel-title">Add Response Vehicle</h3>
+          </div>
+          <div class="panel-body">
+            <form class="add-vehicle-form" id="addVehicleForm">
+              <div class="form-group">
+                <label class="form-label" for="newUnitId">Vehicle ID</label>
+                <input class="form-control mono" id="newUnitId" type="text" placeholder="Auto (e.g. AMB-04)" maxlength="14" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="newUnitType">Vehicle Type</label>
+                <select class="form-control" id="newUnitType" required>
+                  <option value="AMBULANCE">Ambulance</option>
+                  <option value="FIRE_TRUCK">Fire Truck</option>
+                  <option value="RESCUE_SQUAD">Rescue Squad</option>
+                  <option value="PATROL">Patrol Unit</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="newUnitZone">Assigned Zone</label>
+                <select class="form-control" id="newUnitZone" required></select>
+              </div>
+              <button type="submit" class="btn btn-primary">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="5" x2="12" y2="19" />
+                  <line x1="5" y1="12" x2="19" y2="12" />
+                </svg>
+                Add Vehicle
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- Vehicle Type Filter Pills -->
+        <div class="fleet-filter-bar" id="fleetFilterBar" role="tablist" aria-label="Filter fleet by vehicle type"></div>
+
+        <div class="fleet-grid-wide" id="fleetGrid"></div>
+      </section>
+
+      <!-- PAGE 7: SYSTEM INTERNALS -->
+      <section class="page-view" id="page-internals" aria-labelledby="internalsHeading">
+        <div class="page-header">
+          <div>
+            <h2 class="page-title" id="internalsHeading">System Internals</h2>
+            <p class="page-subtitle">Live under-the-hood view of the Binary Max-Heap array and Circular Ring Buffer audit log.</p>
+          </div>
+        </div>
+
+        <div class="internals-grid">
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Max-Heap Array</h3>
+              <span class="audit-meta" id="heapSizeMeta">N = 0</span>
+            </div>
+            <div class="panel-body">
+              <div class="heap-array-list" id="heapVisualizerList"></div>
+            </div>
+          </div>
+
+          <div class="panel">
+            <div class="panel-header">
+              <h3 class="panel-title">Activity Log (Ring Buffer)</h3>
+              <span class="audit-meta" id="ringBufferMeta">0/50</span>
+            </div>
+            <div class="panel-body">
+              <div class="audit-list" id="auditLogList"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
